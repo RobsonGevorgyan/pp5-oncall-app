@@ -1,0 +1,1 @@
+cargo:rustc-env=MIME_TYPES_GENERATED_PATH=E:\Dane z dysku D\coding\oncall-app-pp5\target\debug\build\mime_guess-5457e3ad28462c33\out\mime_types_generated.rs
