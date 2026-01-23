@@ -1,0 +1,2 @@
+ALTER TABLE teams
+  ADD COLUMN IF NOT EXISTS shift_start_time text NOT NULL DEFAULT '09:00';
