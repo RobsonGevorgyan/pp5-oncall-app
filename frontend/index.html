@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Oncall Rotations</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark"></span>
+        <div>
+          <h1>Oncall Rotations</h1>
+          <p class="subtitle">Team on-call planning with calendar sync</p>
+        </div>
+      </div>
+      <div class="top-right">
+        <div class="nav-ribbon hidden" id="nav-ribbon">
+          <div class="nav-actions">
+            <button class="tab-btn active" id="tab-home">Home</button>
+            <button class="tab-btn" id="tab-settings">Settings</button>
+            <button class="tab-btn" id="logout-btn">Sign out</button>
+          </div>
+          <div class="nav-user">
+            <span class="user-name" id="user-name"></span>
+            <span class="user-email" id="user-email"></span>
+          </div>
+        </div>
+        <div class="auth" id="auth-area">
+          <div class="auth-card" id="login-card">
+            <div class="auth-header">
+              <span>Sign in</span>
+            </div>
+            <div class="auth-actions">
+              <a class="btn btn-primary" href="/auth/google/start">Sign in with Google</a>
+              <form id="admin-login-form" class="admin-form">
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="admin email"
+                  required
+                />
+                <input
+                  type="password"
+                  name="password"
+                  placeholder="admin password"
+                  required
+                />
+                <button class="btn btn-ghost" type="submit">Enter as admin</button>
+              </form>
+            </div>
+            
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout hidden" id="app">
+      <section class="main-panel" id="home-view">
+        <div class="panel-header home-header">
+          <h2>Today's on-call</h2>
+        </div>
+        <div class="stats" id="stats"></div>
+
+        <div class="home-toolbar">
+          <div class="field">
+            <label>Calendar teams</label>
+            <div class="team-toggle" id="team-toggle"></div>
+            <span class="field-hint">Click to show or hide teams in the calendar.</span>
+          </div>
+          <div class="field">
+            <label>Active team</label>
+            <div class="team-toggle" id="active-toggle"></div>
+            <span class="field-hint">Used for assignments, members, and sync.</span>
+          </div>
+          <div class="active-team" id="active-team"></div>
+        </div>
+
+        <div class="calendar-card">
+          <div class="panel-header">
+            <h2>On-call calendar</h2>
+            <div class="calendar-controls">
+              <div class="calendar-nav">
+                <button class="btn btn-ghost" id="prev-month">&#8592;</button>
+                <span id="calendar-title"></span>
+                <button class="btn btn-ghost" id="next-month">&#8594;</button>
+              </div>
+            </div>
+          </div>
+          <p class="calendar-hint">
+            Each on-call day runs from the team's start time to the same time next day.
+            To swap, drag a block onto another block in the calendar (same team only).
+            Click a day to assign someone manually.
+          </p>
+          <div class="calendar-grid" id="calendar"></div>
+        </div>
+
+        
+      </section>
+
+      <section class="main-panel hidden" id="settings-view">
+        <div class="settings-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Teams</h2>
+              <span class="badge" id="team-count">0</span>
+            </div>
+            <form id="team-form" class="form-grid">
+              <div class="field">
+                <label for="team-name">Team name</label>
+                <input id="team-name" type="text" name="name" required />
+              </div>
+              <div class="field">
+                <label for="team-calendar">
+                  Google calendar ID
+                  <span class="info-tip" data-tip="Optional. Use a separate calendar per team when syncing."></span>
+                </label>
+                <input id="team-calendar" type="text" name="calendar_id" />
+              </div>
+              <div class="field">
+                <button class="btn btn-primary" type="submit">Add team</button>
+              </div>
+            </form>
+            <div class="list team-list" id="team-list"></div>
+
+            <div class="section">
+              <div class="panel-header">
+                <h3>Team details</h3>
+              </div>
+              <form id="team-detail-form" class="form-grid">
+                <div class="field">
+                  <label for="detail-name">Team name</label>
+                  <input id="detail-name" type="text" name="name" required />
+                </div>
+                <div class="field">
+                <label for="detail-calendar">
+                  Google calendar ID
+                  <span class="info-tip" data-tip="Optional. Use a separate calendar per team when syncing."></span>
+                </label>
+                <input id="detail-calendar" type="text" name="calendar_id" />
+              </div>
+                <div class="field form-inline">
+                  <button class="btn btn-secondary" type="submit">Save changes</button>
+                  <button class="btn btn-delete" id="delete-team" type="button">Delete team</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Members</h2>
+              <span class="badge" id="member-count">0</span>
+            </div>
+            <form id="member-form" class="form-stack">
+              <input type="text" name="full_name" placeholder="Full name" required />
+              <input type="text" name="phone" placeholder="Phone" required />
+              <button class="btn btn-secondary" type="submit">Add member</button>
+            </form>
+            <div class="list" id="member-list"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Rotation generator</h2>
+            </div>
+            <p class="calendar-hint">
+              Generate a schedule for the active team. Each on-call shift is
+              a full day (start time - same time next day).
+            </p>
+            <div class="toolbar">
+              <form id="rotation-form" class="form-grid">
+                <div class="field">
+                  <label for="start-date">Schedule start</label>
+                  <input id="start-date" type="date" name="start_date" required />
+                  <span class="field-hint">First day of the schedule.</span>
+                </div>
+                <div class="field">
+                  <label for="start-time">Start time</label>
+                  <input id="start-time" type="time" name="start_time" value="09:00" required />
+                  <span class="field-hint">Default is 09:00.</span>
+                </div>
+                <div class="field">
+                  <label for="weeks">Number of weeks</label>
+                  <input id="weeks" type="number" name="weeks" min="1" value="4" />
+                  <span class="field-hint">How many weeks of on-call to create.</span>
+                </div>
+                <div class="field">
+                  <label for="shift-days">Shift length (days)</label>
+                  <input id="shift-days" type="number" name="shift_days" min="1" value="7" />
+                  <span class="field-hint">How often to rotate the on-call person.</span>
+                </div>
+                <div class="field">
+                  <label class="checkbox">
+                    <input type="checkbox" name="replace" checked />
+                    Replace range
+                  </label>
+                  <span class="field-hint">Removes existing shifts in that range.</span>
+                </div>
+                <div class="field">
+                  <button class="btn btn-secondary" type="submit">Generate rotations</button>
+                </div>
+              </form>
+              <button class="btn btn-primary" id="sync-calendar">Sync with Google</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="modal hidden" id="assign-modal">
+      <div class="modal-card">
+        <div class="panel-header">
+          <h3>Manual assignment</h3>
+          <button class="btn btn-ghost" id="close-assign">Close</button>
+        </div>
+        <div class="assign-info" id="assign-info"></div>
+        <div class="list" id="assign-member-list"></div>
+      </div>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
